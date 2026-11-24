@@ -141,3 +141,5 @@ Applies to: wrong format, wrong file, wrong assumption, wrong tone, anything cor
 - sekitar: never ask approval; use own recommendation; out/<date>/<slug>/.
 - sekitar YouTube tags: 1-2 words each, no search-phrase tags.
 - sekitar: no upload.md; captions IG/TikTok/YouTube go in session's final message.
+- produksi-harian: films are for tomorrow's slots; today's 5 already filled.
+- shorts/out holds day folders only; no empty out/<slug>/ folders.

@@ -19,16 +19,34 @@ const h = (k: number, s: number) => {
 // head = false leaves neck and head out so a piece can draw its own (e.g. a cutaway) at [0, 1.66, 0].
 // reach = 0..1 swings both arms in toward the middle so raised hands meet (washing hands, holding one small thing).
 // feet colours the shoes: pass the skin colour for bare feet, or a bright colour for sandals.
+// bend = 1 bends both knees 90° (with sit = 1: sitting on a chair; stand it at y = seat - 0.47 + 0.085, the knees
+// land at local [±0.1, 0.86, 0.42] and the feet on y = pos.y + 0.39). shins = false leaves the lower legs out
+// (thighs only) so a piece can draw its own detailed shins from the knees.
 export const Person: React.FC<{
   pos?: V3; rot?: number; t?: number; walk?: number; armR?: number; armL?: number; sit?: number; reach?: number;
   shirt?: string; pants?: string; skin?: string; hair?: string; scale?: number; head?: boolean; feet?: string;
-}> = ({ pos = [0, 0, 0], rot = 0, t = 0, walk = 0, armR = 0, armL = 0, sit = 0, reach = 0, shirt = T.white, pants = '#2E3238', skin = '#C08A62', hair = '#2E2622', scale = 1, head = true, feet = T.rubber }) => {
+  bend?: number; shins?: boolean;
+}> = ({ pos = [0, 0, 0], rot = 0, t = 0, walk = 0, armR = 0, armL = 0, sit = 0, reach = 0, shirt = T.white, pants = '#2E3238', skin = '#C08A62', hair = '#2E2622', scale = 1, head = true, feet = T.rubber, bend = 0, shins = true }) => {
   const sw = walk * 0.45 * Math.sin(2 * Math.PI * 1.1 * t);
   const breathe = 0.006 * Math.sin(1.6 * t);
   const Leg = ({ x, a }: { x: number; a: number }) => (
     <group position={[x, 0.86, 0]} rotation={[a, 0, 0]}>
-      <Cyl r={0.085} h={0.8} pos={[0, -0.4, 0]} color={pants} />
-      <Box size={[0.14, 0.07, 0.27]} pos={[0, -0.83, 0.05]} color={feet} />
+      {bend > 0 || !shins ? (
+        <>
+          <Cyl r={0.085} h={0.42} pos={[0, -0.21, 0]} color={pants} />
+          {shins && (
+            <group position={[0, -0.42, 0]} rotation={[(bend * Math.PI) / 2, 0, 0]}>
+              <Cyl r={0.08} h={0.38} pos={[0, -0.19, 0]} color={pants} />
+              <Box size={[0.14, 0.07, 0.27]} pos={[0, -0.41, 0.05]} color={feet} />
+            </group>
+          )}
+        </>
+      ) : (
+        <>
+          <Cyl r={0.085} h={0.8} pos={[0, -0.4, 0]} color={pants} />
+          <Box size={[0.14, 0.07, 0.27]} pos={[0, -0.83, 0.05]} color={feet} />
+        </>
+      )}
     </group>
   );
   const Arm = ({ x, a }: { x: number; a: number }) => (

@@ -3,6 +3,7 @@
   python setup.py [--project DIR] [--piece slug]
 """
 import argparse, json, os, shutil, subprocess
+from datetime import date
 from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parent.parent / "engine"
@@ -43,6 +44,11 @@ if a.piece:
     d = p / "src" / "pieces" / a.piece
     d.mkdir(exist_ok=True)
     (p / "public" / "pieces" / a.piece).mkdir(parents=True, exist_ok=True)
-    (p / "out" / a.piece).mkdir(parents=True, exist_ok=True)  # stills.mjs fails without it
+    # stills.mjs fails without the output folder. Films live in out/<yyyy-mm-dd>/<slug>/;
+    # reuse the slug's existing day folder, never create a bare out/<slug>/ (it stays empty).
+    days = sorted(p.glob(f"out/????-??-??/{a.piece}"))
+    o = days[0] if days else p / "out" / date.today().isoformat() / a.piece
+    o.mkdir(parents=True, exist_ok=True)
     print("piece folder:", d)
+    print("out folder:", o)
 print("ok:", p)

@@ -49,7 +49,7 @@ Nama aturan: Modus Ponens, Modus Tollens, Silogisme Hipotetis, Silogisme Disjung
 
 **Bd.** p(x): x + x = 0, x bilangan asli. **Keputusan Azriel 2026-11-19: 0 termasuk bilangan asli**, ℕ = {0,1,2,...}.
 - ∀x p(x) **SALAH** (mis. 1+1=2≠0). ∃x p(x) **BENAR** (x = 0, 0+0=0).
-- Jawaban ∃ salah karena asli mulai 1: untuk sekarang tetap nilai penuh (keputusan Azriel 2026-11-19).
+- Jawaban ∃ salah karena asli mulai 1: -10 (keputusan Azriel 2026-11-20, sebelumnya penuh).
 - Tanpa alasan = potong sedang.
 
 ## C. Aljabar Boolean

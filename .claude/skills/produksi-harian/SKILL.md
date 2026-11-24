@@ -74,6 +74,12 @@ powershell -NoProfile -File "$env:CLAUDE_PROJECT_DIR\.claude\skills\produksi-har
 
 It deletes everything in Temp except `Temp\claude` (live Claude sessions, this one included) and skips locked files. Add its one-line result (GB before -> after) under the table. If a render is still running, skip the cleanup and say so; never kill a process to free space.
 
+Then remove empty slug folders left directly in `shorts/out/` (Azriel, 24 Nov 2026: 15 empty `out/<slug>/` folders piled up next to the day folders, because `sekitar`'s `setup.py` used to create them; it now creates the day folder instead). Only folders with no file anywhere inside are removed; day folders, `.render-lock` and anything with content stay:
+
+```powershell
+Get-ChildItem "$env:CLAUDE_PROJECT_DIR\shorts\out" -Directory | Where-Object { $_.Name -notmatch '^\d{4}-\d{2}-\d{2}$' -and $_.Name -ne '.render-lock' -and -not (Get-ChildItem $_.FullName -Recurse -File -Force) } | ForEach-Object { Remove-Item $_.FullName -Recurse -Force; "hapus out\$($_.Name)" }
+```
+
 ## Notes
 
 - Never build or render a film in this session; that is the film sessions' job.

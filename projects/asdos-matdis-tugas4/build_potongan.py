@@ -2,7 +2,7 @@ import re,glob,os
 out=["# Penjelasan Potongan Nilai Tugas 4 Matdis","",
 "Hanya soal yang kena potongan yang ditampilkan (nilai < 25). Soal yang tidak disebut = nilai penuh 25/25.",
 "Tiap materi = 4 soal x 25. A = Inferensi, B = Kuantor, C = Aljabar Boolean.","",
-"Kebijakan Bd: 0 termasuk bilangan asli, jadi ∃ benar (x=0). Jawaban ∃ salah (asli mulai 1) untuk sekarang juga tetap penuh.",""]
+"Kebijakan Bd: 0 termasuk bilangan asli, jadi ∃ benar (x=0). Jawaban ∃ salah (asli mulai 1) dipotong -10.",""]
 bad=[]
 for p in sorted(glob.glob('results/*.md')):
     s=open(p,encoding='utf-8').read()
