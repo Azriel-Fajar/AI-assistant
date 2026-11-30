@@ -1,7 +1,7 @@
 ---
 name: produksi-harian
-description: Use when Azriel says "produksi harian", "buat video produksi hari ini", "bikin video hari ini", or /produksi-harian. Runs riset-sekitar, picks the 5 best topics, then starts 5 new Claude desktop sessions, one /sekitar film each, and follows them until every mp4 is rendered.
-argument-hint: "[jumlah film, default 5] [tema opsional]"
+description: Use when Azriel says "produksi harian", "buat video produksi hari ini", "bikin video hari ini", or /produksi-harian. Runs riset-sekitar, picks the 3 best topics, then starts 3 new Claude desktop sessions, one /sekitar film each, and follows them until every mp4 is rendered.
+argument-hint: "[jumlah film, default 3] [tema opsional]"
 ---
 
 # Produksi harian
@@ -10,9 +10,9 @@ One command for the whole manual day: research, pick, then one new desktop sessi
 
 Replaced the old unattended Task Scheduler version on 19 Nov 2026 (Azriel); that one is archived in `archives/produksi-harian-unattended-2026-11-19/` and its Task Scheduler task **Sekitar Produksi Harian** was deleted (XML backup in that folder).
 
-**No approvals anywhere** (Azriel, 19 Nov 2026: "Untuk semua persetujuan, gunakan yang direkomendasikan. Tidak perlu persetujuan dari aku."). Not here, not in the 5 sessions: every choice takes the recommendation and goes on. Report what was chosen; never end a turn on a question.
+**No approvals anywhere** (Azriel, 19 Nov 2026: "Untuk semua persetujuan, gunakan yang direkomendasikan. Tidak perlu persetujuan dari aku."). Not here, not in the film sessions: every choice takes the recommendation and goes on. Report what was chosen; never end a turn on a question.
 
-Arguments: `$ARGUMENTS`. A number sets how many films (default 5). Any other words are a theme passed to riset-sekitar.
+Arguments: `$ARGUMENTS`. A number sets how many films (default 3, cut from 5 on 28 Nov 2026: 5 films cost ~8% of the weekly usage per day, 3 is ~5%). Any other words are a theme passed to riset-sekitar.
 
 ## 1. Research
 
@@ -20,7 +20,7 @@ Invoke the `riset-sekitar` skill (Skill tool) and follow it in full: count the s
 
 ## 2. Pick the films
 
-From the stock (blocks dated within 30 days, status `saran`, no folder in `shorts/src/pieces/`), pick N (default 5) in this order:
+From the stock (blocks dated within 30 days, status `saran`, no folder in `shorts/src/pieces/`), pick N (default 3) in this order:
 
 1. Rows of today's and tomorrow's slots in `shorts/ide/jadwal-<yyyy-mm>.md` that have no piece yet. Calendar-moment topics (a holiday tied to a date) must be made by the day before their slot.
 2. Then the next plan rows, in plan order.
