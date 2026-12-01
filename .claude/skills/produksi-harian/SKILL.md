@@ -1,6 +1,6 @@
 ---
 name: produksi-harian
-description: Use when Azriel says "produksi harian", "buat video produksi hari ini", "bikin video hari ini", or /produksi-harian. Runs riset-sekitar, picks the 3 best topics, then starts 3 new Claude desktop sessions, one /sekitar film each, and follows them until every mp4 is rendered.
+description: Use when Azriel says "produksi harian", "buat video produksi hari ini", "bikin video hari ini", or /produksi-harian. Runs riset-sekitar, picks the 3 best topics, then starts 3 new Claude desktop sessions, one /sekitar film each, follows them until every mp4 is rendered, then schedules the films on YouTube, TikTok and Instagram with the autopost skill.
 argument-hint: "[jumlah film, default 3] [tema opsional]"
 ---
 
@@ -43,7 +43,7 @@ Tidak ada persetujuan sama sekali (aturan Azriel 19 Nov 2026): naskah, hook, loo
 
 Render bergiliran, ada N-1 session sekitar lain yang jalan bersamaan. Render Remotion yang bersamaan saling bunuh dan exit 0 bohong. Sebelum tiap perintah Remotion (stills look board maupun render mp4), ambil kunci: `mkdir shorts/out/.render-lock` (atomik; gagal berarti sedang dipakai). Kalau gagal, tunggu lewat Monitor/background loop dan coba lagi tiap 30 detik; kalau kuncinya lebih dari 20 menit dan tidak ada proses yang command line-nya memuat `remotion` (`Get-CimInstance Win32_Process`), anggap basi, hapus, ambil lagi. Lepas kunci (`rmdir shorts/out/.render-lock`) segera setelah perintah selesai, juga kalau gagal. Jangan berhenti idle menunggu kunci tanpa loop yang benar-benar jalan.
 
-Selesai berarti: mp4 ada di folder di atas, `tools/check.py` lolos semua (kalau ada yang gagal, perbaiki sesuai rekomendasimu dan render ulang ke `_v2`), caption Instagram, TikTok dan YouTube sudah ditulis di pesan akhir session (tanpa file upload.md), cover ada, status slug di `shorts/ide/log.md` jadi dibuat. Hanya ubah folder piece milikmu dan baris slug ini di log.
+Selesai berarti: mp4 ada di folder di atas, `tools/check.py` lolos semua (kalau ada yang gagal, perbaiki sesuai rekomendasimu dan render ulang ke `_v2`), caption Instagram, TikTok dan YouTube sudah ditulis di pesan akhir session (tanpa file upload.md) dan juga disimpan sebagai `post.json` di folder film (format `tools/autopost/post.example.json`, `video` = mp4 terbaru; skill `autopost` membacanya), cover ada, status slug di `shorts/ide/log.md` jadi dibuat. Hanya ubah folder piece milikmu dan baris slug ini di log.
 ```
 
 Then tell Azriel in one line that the N sessions are running, linking each as `[sekitar: <slug>](#<session id>)`, and end the turn. Do not wait or poll.
@@ -62,11 +62,15 @@ When all N mp4s exist and pass, report once in chat:
 | Film | File | Durasi | Cek |
 |---|---|---|---|
 
-Then add: which file to use when a `_v2` exists, any film over 75 s, and that nobody has heard the sound yet (ask him to listen on a phone speaker before uploading). Upload text and cover are in each film's folder.
+Then add: which file to use when a `_v2` exists, any film over 75 s, and that nobody has heard the sound yet (ask him to listen on a phone speaker; the posts are only scheduled, he can still cancel them before the slot). Upload text, `post.json` and cover are in each film's folder.
 
-## 5. Clean Temp
+## 5. Autopost
 
-A production day leaves about 20 GB in `C:\Users\afw14\AppData\Local\Temp` (Remotion bundles, Chromium and ffmpeg scratch) and fills the SSD (Azriel, 20 Nov 2026). After the table in step 4, once every film session has ended its turn and no Remotion/ffmpeg/chrome render is running (`Get-CimInstance Win32_Process`, command line containing `remotion`), run:
+After the table in step 4 (every mp4 exists and passes), invoke the `autopost` skill (Skill tool) and follow it: it checks the Chrome logins first and, if one is missing, asks Azriel to log in before it uploads anything (the one allowed stop in this skill; resume with its step 2 when he says done). Then it schedules each film on YouTube, TikTok and Instagram at 07:00, 12:00 and 17:00 (slots from `shorts/ide/jadwal-<yyyy-mm>.md`, else the pick order; made at night posts tomorrow, made before 06:00 posts today). Add its result table under the step 4 table. Skip this step and say so when a film failed its checks: schedule only films that passed.
+
+## 6. Clean Temp
+
+A production day leaves about 20 GB in `C:\Users\afw14\AppData\Local\Temp` (Remotion bundles, Chromium and ffmpeg scratch) and fills the SSD (Azriel, 20 Nov 2026). After step 5 (autopost), once every film session has ended its turn and no Remotion/ffmpeg/chrome render is running (`Get-CimInstance Win32_Process`, command line containing `remotion`), run:
 
 ```powershell
 powershell -NoProfile -File "$env:CLAUDE_PROJECT_DIR\.claude\skills\produksi-harian\cleanup-temp.ps1"

@@ -13,3 +13,5 @@ __pycache__/
 
 chats/
 shorts/
+.autopost-profile/
+tools/autopost/debug/

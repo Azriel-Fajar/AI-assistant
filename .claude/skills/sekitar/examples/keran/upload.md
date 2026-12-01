@@ -46,7 +46,6 @@ Sumber dan asumsi:
 ## Pengaturan
 
 - **Cover:** `cover.jpg`, frame 0.
-- **TikTok:** label AI nyala.
-- **Instagram:** label AI nyala, "Share to feed" nyala.
+- **Instagram:** "Share to feed" nyala.
 - **YouTube:** Bukan untuk anak-anak; bahasa Indonesia; kategori Pendidikan; "Konten yang diubah": Tidak.
 - **Komentar pertama:** Keran di rumah kamu model putar atau tuas?
