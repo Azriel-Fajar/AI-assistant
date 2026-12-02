@@ -90,3 +90,11 @@ Get-ChildItem "$env:CLAUDE_PROJECT_DIR\shorts\out" -Directory | Where-Object { $
 - Don't start the sessions before step 2 is written down; a session started on an unchecked block wastes a render.
 - Fewer than N good ideas: start only the good ones and say how many are missing and why (riset-sekitar's rule: a padded idea costs a render).
 - Commit nothing under `shorts/`. Skill edits made along the way are committed only when Azriel asks.
+
+## Unattended mode (semester break, from 2 Dec 2026)
+
+Same pipeline with nobody at the PC: `run-unattended.ps1` (this folder) runs headless `claude -p` sessions in lean mode (`headless-*.json/md`): one pick session (steps 1-2, writes `shorts/log/pick-<date>.json`), one session per film (step 3), then `autopost.py` directly (step 5, per-platform `.posted-yt/tt/ig` markers, never retried when no result came back), Temp cleanup (step 6) and an ntfy summary (topic from `shorts/.ntfy-topic`, default `rielcode-deploy`), then sleep if idle 10 min. Resumable: files on disk say what is done. Log: `shorts/log/liburan-<stamp>*.log`.
+
+- Task `Produksi Harian Liburan`: `register-task.ps1` registers it **disabled**; `-Enable` before leaving, `-Disable` or `-Remove` when back. Daily 17:00, wake to run, run missed after boot, StopExisting.
+- Manual run: `powershell -NoProfile -ExecutionPolicy Bypass -File run-unattended.ps1 [-Films 3] [-NoPost] [-NoSleep]`.
+- Login expiry on a platform is the one thing it cannot fix: ntfy alert, films stay unposted (no backlog posting).
