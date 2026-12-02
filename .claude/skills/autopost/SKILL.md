@@ -58,6 +58,8 @@ One table: film, slot and date, YouTube / TikTok / Instagram result. Add: schedu
 ## Notes
 
 - **Verified 2 Dec 2026:** a real `--submit` of mandi-malam showed up as scheduled on all three platforms (YouTube Shorts list, TikTok Posts, Business Suite Content, all Dec 2 17:00). After any run, check the platform lists once before trusting a "submitted" log line: YouTube once logged "submitted" while a popup blocked Done.
+- **Account check (2 Dec 2026):** the autopost Chrome had a different TikTok account (3 posts) than Azriel's main one (79 posts); the first three films went there. After login, confirm Posts count matches his main account before the first run.
+- TikTok "Continue to post? We're still checking your video" dialog blocks Post; the script now clicks "Post now" and fails if it is still on the upload page. Logged "submitted" earlier did NOT mean scheduled; verify in TikTok Posts.
 - Dry runs leave a private draft on YouTube each time; delete them in Studio.
 - TikTok `#fyp` is added to every caption and no AI label is set on TikTok or Instagram (Azriel, 2 Dec 2026); `UPLOAD.md` was updated to match.
 - Instagram "also share to Facebook" is whatever Business Suite defaults to; ask Azriel if it should be off.

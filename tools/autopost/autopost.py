@@ -372,7 +372,16 @@ def post_tiktok(ctx, cfg, v, when, submit):
         log("TT dry run: stopped before Post.")
         return
     page.locator('button[data-e2e="post_video_button"]').click()
+    # "Continue to post? We're still checking your video" blocks the post until confirmed
+    try:
+        page.get_by_role("button", name="Post now").click(timeout=6000)
+        log("TT: confirmed the 'Continue to post?' dialog.")
+    except PWTimeout:
+        pass
     page.wait_for_timeout(8000)
+    if "tiktokstudio/upload" in page.url:
+        snap(page, "tt-submit")
+        raise Skip("TT still on the upload page after Post (a dialog may be blocking). Check TikTok Posts.")
     log("TT submitted.")
     page.close()
 

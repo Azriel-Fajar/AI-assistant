@@ -299,14 +299,33 @@ export const Table: React.FC<{ pos?: V3; w?: number; d?: number; hgt?: number; t
 
 // A fridge with a freezer on top. open = 0..1 swings the freezer door (hinged on the left, so keep the camera on
 // the right, az > 0, to look in). The freezer's inner floor is at y = hgt - fh + 0.03; place its contents there.
-export const Fridge: React.FC<{ pos?: V3; w?: number; d?: number; hgt?: number; fh?: number; open?: number; color?: string; inside?: string }> = ({
-  pos = [0, 0, 0], w = 0.72, d = 0.7, hgt = 1.75, fh = 0.5, open = 0, color = T.white, inside = '#DCE3E6',
+// door = 0..1 swings the main (chill) door the same way and shows a hollow inside with two shelves, tops at
+// y = 0.42 and 0.78; children draw in the fridge's own frame, so put food on a shelf top or the floor (y = 0.05).
+export const Fridge: React.FC<{ pos?: V3; w?: number; d?: number; hgt?: number; fh?: number; open?: number; door?: number; color?: string; inside?: string; children?: React.ReactNode }> = ({
+  pos = [0, 0, 0], w = 0.72, d = 0.7, hgt = 1.75, fh = 0.5, open = 0, door = 0, color = T.white, inside = '#DCE3E6', children,
 }) => {
-  const k = 0.03, y0 = hgt - fh;
+  const k = 0.03, y0 = hgt - fh, mh = y0 - 0.02;
   return (
     <group position={pos}>
-      <Box size={[w, y0 - 0.02, d]} pos={[0, (y0 - 0.02) / 2, 0]} color={color} />
-      <Box size={[0.03, 0.5, 0.04]} pos={[w / 2 - 0.08, y0 - 0.4, d / 2 + 0.02]} color={T.steel} />
+      {door < 0.003 ? (
+        <>
+          <Box size={[w, mh, d]} pos={[0, mh / 2, 0]} color={color} />
+          <Box size={[0.03, 0.5, 0.04]} pos={[w / 2 - 0.08, y0 - 0.4, d / 2 + 0.02]} color={T.steel} />
+        </>
+      ) : (
+        <>
+          <Box size={[k, mh, d]} pos={[-w / 2 + k / 2, mh / 2, 0]} color={color} />
+          <Box size={[k, mh, d]} pos={[w / 2 - k / 2, mh / 2, 0]} color={color} />
+          <Box size={[w, 0.05, d]} pos={[0, 0.025, 0]} color={color} />
+          <Box size={[w, mh, k]} pos={[0, mh / 2, -d / 2 + k / 2]} color={inside} />
+          {[0.42, 0.78].map((y, i) => <Box key={i} size={[w - 2 * k, 0.015, d - 0.08]} pos={[0, y - 0.0075, -0.02]} color="#EEF4F6" />)}
+          <group position={[-w / 2, mh / 2, d / 2]} rotation={[0, -1.9 * door, 0]}>
+            <Box size={[w, mh - 0.01, 0.05]} pos={[w / 2, 0, 0.025]} color={color} />
+            <Box size={[0.03, 0.5, 0.04]} pos={[w - 0.08, mh / 2 - 0.38, 0.07]} color={T.steel} />
+          </group>
+          {children}
+        </>
+      )}
       <Box size={[w, k, d]} pos={[0, y0 + k / 2, 0]} color={inside} />
       <Box size={[w, k, d]} pos={[0, hgt - k / 2, 0]} color={color} />
       <Box size={[k, fh, d]} pos={[-w / 2 + k / 2, y0 + fh / 2, 0]} color={color} />
@@ -1206,5 +1225,33 @@ export const Toilet: React.FC<{ pos?: V3; rot?: number; water?: string; lid?: nu
     <Box size={[0.42, 0.38, 0.17]} pos={[0, 0.62, -0.3]} color={color} />
     <Box size={[0.45, 0.03, 0.2]} pos={[0, 0.825, -0.3]} color={color} />
     <Cyl r={0.025} h={0.012} pos={[0, 0.845, -0.3]} color={T.steel} />
+  </group>
+);
+
+// A rice cooker (magic com), 0.31 m wide, standing on y = 0, front toward +z. open = 0..1 lifts the lid on its back
+// hinge and shows the rice in the pot (rice colour); steam = 0..1 puffs from the lid vent, or from the pot when open;
+// warm = 0..1 lights the keep-warm lamp orange. Rice top at y = 0.205; lid top at y = 0.3.
+export const RiceCooker: React.FC<{ pos?: V3; rot?: number; open?: number; steam?: number; warm?: number; t?: number; color?: string; rice?: string }> = ({
+  pos = [0, 0, 0], rot = 0, open = 0, steam = 0, warm = 1, t = 0, color = T.white, rice = '#F6F2E6',
+}) => (
+  <group position={pos} rotation={[0, rot, 0]}>
+    <Lathe profile={[[0, 0], [0.13, 0], [0.15, 0.03], [0.155, 0.2], [0.145, 0.22], [0.13, 0.22], [0.13, 0.205], [0, 0.205]]} color={color} smooth />
+    <Cyl r={0.12} h={0.01} pos={[0, 0.2, 0]} color={rice} edge={false} />
+    <Box size={[0.09, 0.07, 0.02]} pos={[0, 0.1, 0.146]} color={T.dark} />
+    <Cyl r={0.009} h={0.01} rot={[Math.PI / 2, 0, 0]} pos={[-0.022, 0.118, 0.158]} color={T.dark} edge={false} />
+    <Cyl r={0.009} h={0.01} rot={[Math.PI / 2, 0, 0]} pos={[0.022, 0.118, 0.158]} color={warm > 0.5 ? T.orange : '#6B7177'} edge={false} />
+    <Box size={[0.05, 0.016, 0.012]} pos={[0, 0.084, 0.158]} color={T.steel} edge={false} />
+    <group position={[0, 0.22, -0.145]} rotation={[-1.7 * open, 0, 0]}>
+      <group position={[0, 0, 0.145]}>
+        <Lathe profile={[[0, 0], [0.155, 0], [0.14, 0.045], [0.09, 0.075], [0, 0.08]]} color={color} smooth />
+        <Cyl r={0.015} h={0.012} pos={[0.05, 0.074, -0.03]} color={T.steel} edge={false} />
+        <Box size={[0.07, 0.025, 0.03]} pos={[0, 0.02, 0.15]} color={T.dark} />
+      </group>
+    </group>
+    {steam > 0.01 && Array.from({ length: 5 }, (_, i) => {
+      const u = (t * 0.32 + i / 5) % 1;
+      const b: V3 = open > 0.5 ? [0, 0.24, 0.02] : [0.05, 0.31, -0.03];
+      return <Ball key={i} r={0.018 + 0.03 * u} pos={[b[0] + 0.03 * Math.sin(5 * u + i), b[1] + 0.3 * u, b[2] + 0.02 * Math.cos(4 * u + i)]} color={T.white} opacity={0.65 * (1 - u) * steam} shadow={false} />;
+    })}
   </group>
 );
