@@ -5,12 +5,22 @@
 #       -> ntfy summary -> sleep. Every step is resumable: markers/files on disk say what is already done, so a run
 #       that is killed (power loss, limit) is simply started again and continues.
 # Keep this file ASCII only (Windows PowerShell 5.1 reads BOM-less files as ANSI).
-param([int]$Films = 3, [switch]$NoPost, [switch]$NoSleep, [string]$Day = '', [switch]$SleepAlways)
+param([int]$Films = 0, [switch]$NoPost, [switch]$NoSleep, [string]$Day = '', [switch]$SleepAlways)
 
 $ErrorActionPreference = 'Continue'
 $utf8 = New-Object Text.UTF8Encoding $false
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $shorts = Join-Path $root 'shorts'
+# Films per day toggle (Azriel, 3 Dec 2026): -Films wins; else shorts\.films-per-day (3 or 5); else 3.
+# 3 films -> slots 07:00 12:00 17:00. 4-5 films -> mode 5: 07:00 10:00 13:00 15:00 18:00 (max 5).
+if ($Films -le 0) {
+  $ff = Join-Path $shorts '.films-per-day'
+  $Films = 3
+  if (Test-Path $ff) { $v = 0; if ([int]::TryParse((Get-Content $ff -Raw).Trim(), [ref]$v) -and $v -ge 1) { $Films = $v } }
+}
+$Films = [math]::Min($Films, 5)
+$mode = if ($Films -gt 3) { 5 } else { 3 }
+$slotTimes = if ($mode -eq 5) { '1=07.00, 2=10.00, 3=13.00, 4=15.00, 5=18.00' } else { '1=07.00, 2=12.00, 3=17.00' }
 $logDir = Join-Path $shorts 'log'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $now = Get-Date
@@ -145,7 +155,7 @@ $summary = New-Object Collections.Generic.List[string]
 $anyFail = $false
 $exit = 0
 try {
-  Log "start: day=$day postDate=$postDate films=$Films free=$(Get-FreeGB)GB"
+  Log "start: day=$day postDate=$postDate films=$Films mode=$mode free=$(Get-FreeGB)GB"
 
   # ---- 0. Disk guard ----
   if ((Get-FreeGB) -lt 25) { [void](Invoke-Cleanup) }
@@ -170,7 +180,7 @@ Tanggal acuan (hari produksi) = $day. Tidak ada orang di PC, jangan bertanya apa
 Baca ../.claude/skills/riset-sekitar/SKILL.md dan ../.claude/skills/produksi-harian/SKILL.md, hanya langkah '1. Research' dan '2. Pick the films' di file kedua. Jalankan keduanya penuh untuk $need film:
 - Riset stok sesuai riset-sekitar (cukup ide siap, blok disimpan di ide/saran-$day.md, update ide/log.md dan rencana bulan). Kalau ide/jadwal-<yyyy-mm>.md bulan ini belum ada, buat dengan header yang sama seperti bulan sebelumnya. Lewati langkah 'Say how long'.
 - Pilih $need film dengan aturan langkah 2.
-- Slot posting: besok jam 07.00 = slot 1, 12.00 = slot 2, 17.00 = slot 3. Pakai slot dari baris jadwal-<yyyy-mm>.md kalau ada, kalau tidak urut pilihan (1, 2, 3).
+- Slot posting besok ($Films film hari ini, mode $mode): $slotTimes. Pakai slot dari baris jadwal-<yyyy-mm>.md kalau ada dan nomornya masih dalam daftar ini, kalau tidak urut pilihan (1, 2, ...).
 Jangan membuat film, jangan menjalankan autopost, jangan memulai session lain.
 Terakhir, tulis file log/pick-$day.json dengan Write tool (UTF-8 tanpa BOM), isinya array JSON, satu objek per film: {"slug": "...", "file": "nama file saran, mis. saran-$day.md", "heading": "judul blok persis tanpa tanda ###", "slot": 1, "moment": "momen kalender atau string kosong"}. Verifikasi file itu valid JSON sebelum selesai.
 "@
@@ -193,7 +203,8 @@ Terakhir, tulis file log/pick-$day.json dengan Write tool (UTF-8 tanpa BOM), isi
   foreach ($pk in $picks) {
     $i++
     $slug = "$($pk.slug)"
-    $slot = if ([int]$pk.slot -ge 1 -and [int]$pk.slot -le 3) { [int]$pk.slot } else { [math]::Min($i, 3) }
+    $maxSlot = $mode
+    $slot = if ([int]$pk.slot -ge 1 -and [int]$pk.slot -le $maxSlot) { [int]$pk.slot } else { [math]::Min($i, $maxSlot) }
     $folder = Join-Path $shorts "out\$day\$slug"
     $rec = @{ slug = $slug; slot = $slot; folder = $folder; made = $false; note = '' }
     $made += $rec
@@ -233,7 +244,7 @@ Selesai berarti: mp4 ada di folder itu, tools/check.py lolos semua (kalau ada ya
       $postNote = $null
       for ($try = 1; $try -le 3 -and $todo; $try++) {
         Log "autopost $($m.slug) slot $($m.slot) date $postDate platforms $($todo -join ',') try $try"
-        $text = (& python $ap post $m.folder -p ($todo -join ',') --slot $m.slot --date $postDate --submit 2>&1 | ForEach-Object { "$_" }) -join "`n"
+        $text = (& python $ap post $m.folder -p ($todo -join ',') --mode $mode --slot $m.slot --date $postDate --submit 2>&1 | ForEach-Object { "$_" }) -join "`n"
         $code = $LASTEXITCODE
         Log "autopost exit $code`n$text"
         if ($code -eq 2 -and $text -match 'NOT_LOGGED_IN:\s*([a-z,]+)') {

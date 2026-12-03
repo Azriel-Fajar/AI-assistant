@@ -47,7 +47,11 @@ LOGIN_URLS = {
     "tt": "https://www.tiktok.com/tiktokstudio/upload",
     "ig": "https://business.facebook.com/latest/home",
 }
-SLOTS = {1: "07:00", 2: "12:00", 3: "17:00"}  # daily posting times, local (WIB)
+# daily posting times, local (WIB). Mode = films per day: 3 (normal) or 5 (holiday, Azriel 3 Dec 2026).
+SLOT_SETS = {
+    3: {1: "07:00", 2: "12:00", 3: "17:00"},
+    5: {1: "07:00", 2: "10:00", 3: "13:00", 4: "15:00", 5: "18:00"},
+}
 ID_MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 
 
@@ -480,7 +484,10 @@ def cmd_post(a):
         now = datetime.now()
         # made at night -> next day's slots; made before 06:00 (dawn) -> the same day's slots
         day = a.date or (now.date() + timedelta(days=0 if now.hour < 6 else 1)).isoformat()
-        when = parse_when(f"{day} {SLOTS[a.slot]}")
+        slots = SLOT_SETS[a.mode]
+        if a.slot not in slots:
+            sys.exit(f"--slot {a.slot} does not exist in mode {a.mode} (slots 1-{len(slots)})")
+        when = parse_when(f"{day} {slots[a.slot]}")
         if when <= now:
             when += timedelta(days=1)
     results = {}
@@ -533,7 +540,9 @@ def main():
     p.add_argument("folder", help="folder containing post.json + the mp4")
     p.add_argument("-p", "--platforms", default="yt,tt,ig")
     p.add_argument("--schedule", help='local time "YYYY-MM-DD HH:MM" (overrides post.json)')
-    p.add_argument("--slot", type=int, choices=[1, 2, 3], help="daily slot: 1=07:00, 2=12:00, 3=17:00")
+    p.add_argument("--mode", type=int, choices=[3, 5], default=3,
+                   help="films per day: 3 = 07:00/12:00/17:00, 5 = 07:00/10:00/13:00/15:00/18:00")
+    p.add_argument("--slot", type=int, choices=[1, 2, 3, 4, 5], help="slot number within --mode")
     p.add_argument("--date", help="YYYY-MM-DD for --slot (default: tomorrow; today if run before 06:00)")
     p.add_argument("--submit", action="store_true", help="actually publish (default: dry run)")
     p.set_defaults(fn=cmd_post)

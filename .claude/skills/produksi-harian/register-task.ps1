@@ -6,7 +6,8 @@
 #   .\register-task.ps1 -Remove          delete it
 #   .\register-task.ps1 -At 16:30 -Films 3   change time or film count (re-registers)
 # Keep this file ASCII only (Windows PowerShell 5.1).
-param([switch]$Enable, [switch]$Disable, [switch]$Remove, [string]$At = '17:00', [int]$Films = 3, [switch]$SleepAlways)
+param([switch]$Enable, [switch]$Disable, [switch]$Remove, [string]$At = '17:00', [int]$Films = 0, [switch]$SleepAlways)
+# $Films = 0 (default): the task passes no -Films, so run-unattended.ps1 reads shorts\.films-per-day (3 or 5; toggle by editing that file).
 
 $name = 'Produksi Harian Liburan'
 $script = Join-Path $PSScriptRoot 'run-unattended.ps1'
@@ -24,7 +25,7 @@ if (($Enable -or $Disable) -and -not $PSBoundParameters.ContainsKey('At') -and -
   if ($Enable) { Enable-ScheduledTask -TaskName $name | Out-Null } else { Disable-ScheduledTask -TaskName $name | Out-Null }
 } else {
   $action = New-ScheduledTaskAction -Execute 'powershell.exe' `
-    -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`" -Films $Films$(if ($SleepAlways) { ' -SleepAlways' })"
+    -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`"$(if ($Films -gt 0) { " -Films $Films" })$(if ($SleepAlways) { ' -SleepAlways' })"
   $trigger = New-ScheduledTaskTrigger -Daily -At $At
   $settings = New-ScheduledTaskSettingsSet -WakeToRun -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
     -RunOnlyIfNetworkAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 6) -MultipleInstances IgnoreNew

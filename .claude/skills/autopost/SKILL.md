@@ -1,6 +1,6 @@
 ---
 name: autopost
-description: Use when Azriel says "autopost", "upload otomatis", "jadwalkan video", or when produksi-harian has rendered its films. Checks the Chrome logins first (asks Azriel to log in if missing), then schedules each film on YouTube, TikTok and Instagram at 07:00, 12:00 and 17:00 with tools/autopost/autopost.py.
+description: Use when Azriel says "autopost", "upload otomatis", "jadwalkan video", or when produksi-harian has rendered its films. Checks the Chrome logins first (asks Azriel to log in if missing), then schedules each film on YouTube, TikTok and Instagram at 07:00/12:00/17:00 (3 films) or 07:00/10:00/13:00/15:00/18:00 (5 films) with tools/autopost/autopost.py.
 argument-hint: "[folder film, default: semua film hari ini]"
 ---
 
@@ -26,18 +26,22 @@ In `shorts/out/<date>/<slug>/` next to the mp4 (and `cover.jpg`). Layout: `tools
 
 ## 3. Slots and dates
 
-| Slot | Time (WIB) |
-|---|---|
-| 1 | 07:00 |
-| 2 | 12:00 |
-| 3 | 17:00 |
+Two modes = films per day (toggle, Azriel 3 Dec 2026): `--mode 3` (default) or `--mode 5` (holiday).
 
-A film gets the slot its row in `shorts/ide/jadwal-<yyyy-mm>.md` names; otherwise films take slots 1, 2, 3 in the order produksi-harian picked them. More than 3 films: only the first 3 are scheduled, say which are left. Date is automatic (Azriel, 2 Dec 2026): made at night (06:00 or later) posts the next day, made before 06:00 posts the same day. `--date YYYY-MM-DD` overrides.
+| Slot | Mode 3 (WIB) | Mode 5 (WIB) |
+|---|---|---|
+| 1 | 07:00 | 07:00 |
+| 2 | 12:00 | 10:00 |
+| 3 | 17:00 | 13:00 |
+| 4 | - | 15:00 |
+| 5 | - | 18:00 |
+
+Mode = how many films the day has (3 or fewer: mode 3; 4-5: mode 5). A film gets the slot its row in `shorts/ide/jadwal-<yyyy-mm>.md` names; otherwise films take slots 1, 2, ... in the order produksi-harian picked them. More films than the mode has slots: only the first ones are scheduled, say which are left. Date is automatic (Azriel, 2 Dec 2026): made at night (06:00 or later) posts the next day, made before 06:00 posts the same day. `--date YYYY-MM-DD` overrides.
 
 ## 4. Run, one film at a time
 
 ```powershell
-python tools/autopost/autopost.py post "shorts/out/<date>/<slug>" --slot <1|2|3> --submit
+python tools/autopost/autopost.py post "shorts/out/<date>/<slug>" --mode <3|5> --slot <1-5> --submit
 ```
 
 Sequential only: all films share one Chrome. Each run does login check, fills YouTube (title, description, thumbnail, not-for-kids, tags, language Indonesian, category Education with Type Concept overview, altered content No, schedule), TikTok (caption plus `#fyp` added automatically, schedule) and Instagram (caption, schedule). Without `--submit` it is a dry run that stops before the final click. A successful platform closes its tab; when every platform is `ok` Chrome closes itself to free RAM.

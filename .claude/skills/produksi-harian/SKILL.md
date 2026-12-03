@@ -14,6 +14,8 @@ Replaced the old unattended Task Scheduler version on 19 Nov 2026 (Azriel); that
 
 Arguments: `$ARGUMENTS`. A number sets how many films (default 3, cut from 5 on 28 Nov 2026: 5 films cost ~8% of the weekly usage per day, 3 is ~5%). Any other words are a theme passed to riset-sekitar.
 
+**Daily toggle (Azriel, 3 Dec 2026), for holidays when usage is spare:** 3 films posts at 07:00, 12:00, 17:00; 5 films posts at 07:00, 10:00, 13:00, 15:00, 18:00. Pick it with the number (`/produksi-harian 5`); the number also decides the autopost mode (`--mode 3` or `--mode 5`). Unattended: edit `shorts/.films-per-day` (one number, 3 or 5). Max 5; 4 films use the first 4 slots of the 5-mode.
+
 ## 1. Research
 
 Invoke the `riset-sekitar` skill (Skill tool) and follow it in full: count the stock, research only what is missing so at least 10 ideas are ready, check the catalogues, save the blocks in `shorts/ide/saran-<tanggal>.md`, and update `log.md` and the month plan. Pass the theme if one was given. Skip its "Say how long" step; give one line instead ("riset N topik, kira-kira X menit").
@@ -66,7 +68,7 @@ Then add: which file to use when a `_v2` exists, any film over 75 s, and that no
 
 ## 5. Autopost
 
-After the table in step 4 (every mp4 exists and passes), invoke the `autopost` skill (Skill tool) and follow it: it checks the Chrome logins first and, if one is missing, asks Azriel to log in before it uploads anything (the one allowed stop in this skill; resume with its step 2 when he says done). Then it schedules each film on YouTube, TikTok and Instagram at 07:00, 12:00 and 17:00 (slots from `shorts/ide/jadwal-<yyyy-mm>.md`, else the pick order; made at night posts tomorrow, made before 06:00 posts today). Add its result table under the step 4 table. Skip this step and say so when a film failed its checks: schedule only films that passed.
+After the table in step 4 (every mp4 exists and passes), invoke the `autopost` skill (Skill tool) and follow it: it checks the Chrome logins first and, if one is missing, asks Azriel to log in before it uploads anything (the one allowed stop in this skill; resume with its step 2 when he says done). Then it schedules each film on YouTube, TikTok and Instagram at the slots of the day's mode (3 films: 07:00, 12:00, 17:00; 4-5 films: 07:00, 10:00, 13:00, 15:00, 18:00; pass `--mode`) (slots from `shorts/ide/jadwal-<yyyy-mm>.md`, else the pick order; made at night posts tomorrow, made before 06:00 posts today). Add its result table under the step 4 table. Skip this step and say so when a film failed its checks: schedule only films that passed.
 
 ## 6. Clean Temp
 
@@ -96,5 +98,5 @@ Get-ChildItem "$env:CLAUDE_PROJECT_DIR\shorts\out" -Directory | Where-Object { $
 Same pipeline with nobody at the PC: `run-unattended.ps1` (this folder) runs headless `claude -p` sessions in lean mode (`headless-*.json/md`): one pick session (steps 1-2, writes `shorts/log/pick-<date>.json`), one session per film (step 3), then `autopost.py` directly (step 5, per-platform `.posted-yt/tt/ig` markers, never retried when no result came back), Temp cleanup (step 6) and an ntfy summary (topic from `shorts/.ntfy-topic`, default `rielcode-deploy`), then sleep if idle 10 min. Resumable: files on disk say what is done. Log: `shorts/log/liburan-<stamp>*.log`.
 
 - Task `Produksi Harian Liburan`: `register-task.ps1` registers it **disabled**; `-Enable` before leaving, `-Disable` or `-Remove` when back. Daily 17:00, wake to run, run missed after boot, StopExisting.
-- Manual run: `powershell -NoProfile -ExecutionPolicy Bypass -File run-unattended.ps1 [-Films 3] [-NoPost] [-NoSleep]`.
+- Manual run: `powershell -NoProfile -ExecutionPolicy Bypass -File run-unattended.ps1 [-Films 3|5] [-NoPost] [-NoSleep]`. Without `-Films` it reads `shorts/.films-per-day` (default 3). `register-task.ps1` no longer bakes `-Films` into the task (re-register once if the task was made earlier with `-Films 3`), so the file is the toggle. 5 films take longer per run (limit 6 h).
 - Login expiry on a platform is the one thing it cannot fix: ntfy alert, films stay unposted (no backlog posting).
