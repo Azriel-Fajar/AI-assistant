@@ -56,7 +56,7 @@ The app wakes this session when the films' sessions end their turns. Each time:
 
 1. A session's note is its report, not proof. Check `shorts/out/<yyyy-mm-dd>/<slug>/` for the mp4 (`ls -la`) and the slug's status in `log.md`.
 2. **A session idle with no mp4 and no Remotion process running is stuck** (19 Nov 2026: beras-dicuci's waiter died and it sat idle). Message it with `SendMessage` (`to`: its session id): the queue is empty, take the lock and render now, no questions.
-3. **A film whose report names a failed check** gets a message: apply your own recommended fix and re-render to `_v2`, waiting for the lock.
+3. **A film whose report names a failed check** gets a message: apply your own recommended fix and re-render to `_v2`, waiting for the lock. Only if that film has no `_v2` yet: max 2 renders per film (4 Dec 2026), never a `_v3`; if `_v2` exists, schedule it as is and note the defect in the final report.
 4. If a session asks anything anyway, answer it with its own recommendation and quote Azriel's rule.
 
 When all N mp4s exist and pass, report once in chat:

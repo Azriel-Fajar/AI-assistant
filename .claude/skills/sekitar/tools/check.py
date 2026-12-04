@@ -1,15 +1,14 @@
 """Measure a render against the reference numbers and write contact sheets to look at.
 
   python check.py <video.mp4> <project>/src/pieces/<slug>
+  python check.py --pre <project>/src/pieces/<slug>     (before the first render: voice checks from timing.json only)
 """
 import json, re, subprocess, sys
 from pathlib import Path
 import numpy as np
 
-mp4 = Path(sys.argv[1])
+PRE = sys.argv[1] == "--pre"
 piece = Path(sys.argv[2])
-sheets = mp4.parent / "review"
-sheets.mkdir(exist_ok=True)
 VOWELS = "aiueoAIUEO"
 fails = []
 
@@ -18,6 +17,25 @@ def row(name, val, ok, target):
     print(f"{'PASS' if ok else 'FAIL'}  {name:<22} {val:<14} target {target}")
     if not ok:
         fails.append(name)
+
+
+def voice_rows(timing):
+    words = [x for l in timing["lines"] for x in l["words"]]
+    span = words[-1]["e"] - words[0]["s"]
+    syl = sum(sum(c in VOWELS for c in x["w"]) or 1 for x in words) / span
+    row("voice pace", f"{syl:.2f} syl/s", 4.9 <= syl <= 6.4, "4.9-6.4")
+    row("first word", f"{words[0]['s']:.2f}s", words[0]["s"] <= 0.3, "<=0.3s")
+    row("word count", str(len(words)), 95 <= len(words) <= 200, "95-200")
+
+
+if PRE:
+    voice_rows(json.loads((piece / "timing.json").read_text(encoding="utf-8")))
+    print("RESULT:", "pre-render pass" if not fails else "FAILED: " + ", ".join(fails))
+    sys.exit(1 if fails else 0)
+
+mp4 = Path(sys.argv[1])
+sheets = mp4.parent / "review"
+sheets.mkdir(exist_ok=True)
 
 
 def run(*a):
@@ -40,12 +58,7 @@ row("true peak", f"{peak} dBFS", peak <= -1, "<=-1 (reference -1.2..-1.5)")
 timing = json.loads((piece / "timing.json").read_text(encoding="utf-8"))
 # A render that failed to overwrite (the old file open in a player) leaves a stale video that passes everything else.
 row("matches timing.json", f"{dur:.2f}s", abs(dur - timing["duration"]) < 0.2, f"{timing['duration']:.2f}s, else this is a stale file")
-words = [x for l in timing["lines"] for x in l["words"]]
-span = words[-1]["e"] - words[0]["s"]
-syl = sum(sum(c in VOWELS for c in x["w"]) or 1 for x in words) / span
-row("voice pace", f"{syl:.2f} syl/s", 4.9 <= syl <= 6.4, "4.9-6.4")
-row("first word", f"{words[0]['s']:.2f}s", words[0]["s"] <= 0.3, "<=0.3s")
-row("word count", str(len(words)), 95 <= len(words) <= 200, "95-200")
+voice_rows(timing)
 
 # Picture: must move from the first half second and never sit still for long.
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(mp4), "-vf", "fps=10,scale=108:192", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout

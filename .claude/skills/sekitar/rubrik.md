@@ -46,7 +46,8 @@ The maker checks these itself and notes any shortfall in the report.
 - **struktur:** hook, stakes, one cause chain, twist, at most 3 steps, reframe, and a last line with id `cta` asking to follow.
 
 **Film, after the render (replaces the old `akhir` gate):**
-- **cek-teknis (*hard*):** `check.py` prints `RESULT: all pass`, and the captions in the final message respect the platform limits. A failure gets fixed and re-rendered to `<slug>_v2.mp4`.
+- **Render cap (Azriel, 4 Dec 2026):** at most 2 renders per film: `<slug>.mp4` and one `<slug>_v2.mp4`. panci-aluminium rendered 3 times (v3), too much usage and time. The goal is ONE render: before it, `check.py --pre` must pass and the stills of every camera cut (frame filled by a body or prop after a move, clipped label, empty frame) must be checked and fixed; panci's v1 failed voice pace and v2 had a body filling the frame at 51 s, both findable before rendering. Collect ALL problems found after render 1 and fix them in one edit, then render once more. After `_v2` nothing is re-rendered: a remaining defect goes in the report as a note, never a third render. Orchestrators (`produksi-harian`) must not order a re-render when `_v2` already exists.
+- **cek-teknis (*hard*):** `check.py` prints `RESULT: all pass`, and the captions in the final message respect the platform limits. A failure gets fixed and re-rendered to `<slug>_v2.mp4` (only if `_v2` does not exist yet, see render cap).
 - **lembar-review:** look at every `review/sheet_*.jpg` once against the look criteria. Fix and re-render only for a real error (clipped label, tag pointing at nothing, broken or empty frame), not for taste.
 - **caption:** hard words (names, numbers) sit on the right frames per `timing.json`.
 - **teks-unggah:** the captions in the final message follow [UPLOAD.md](UPLOAD.md), every claim from the source table, and health or safety films carry the disclaimer.
